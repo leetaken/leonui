@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hành Quân Chinh Phục Đỉnh Cao</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#12345a;--blue:#1976d2;--orange:#ff8a24;--gold:#ffd43b;--panel:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",sans-serif;background:#b9e8ff;color:#17324d;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:.15s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:translateY(2px);box-shadow:none}
+.primary{background:#ffb52e;color:#573400}.blue{background:#2585df;color:white}.green{background:#28ad68;color:white}.red{background:#e85b52;color:white}.gray{background:#e4edf4;color:#29445b}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:linear-gradient(110deg,#1556a0,#1687c9);color:white;box-shadow:0 4px 14px #17456c55}
+h1{font-size:clamp(18px,2.3vw,30px);margin:0;text-shadow:2px 3px #12345a}
+header .sub{font-size:12px;opacity:.9;margin-top:3px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#ffffff25;border:1px solid #ffffff55;border-radius:12px;padding:8px 13px;text-align:center;min-width:90px;font-weight:800}.stat small{display:block;font-size:11px;opacity:.85}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 75px)}
+aside{background:#fffdf6;border-right:3px solid #d6e6ee;padding:12px;display:flex;flex-direction:column;min-height:0}
+.panelhead{font-weight:900;background:#ff9b35;color:#fff;padding:11px;border-radius:12px;text-align:center;margin-bottom:10px}
+#leaderboard{overflow:auto;flex:1;min-height:120px}
+.rankrow{display:flex;align-items:center;gap:8px;background:#f0f7fc;border-radius:9px;padding:7px;margin-bottom:6px;font-size:13px}
+.ranknum{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2a85c9;color:#fff;font-weight:900;flex-shrink:0}
+.rankrow:nth-child(1) .ranknum{background:#ffc928;color:#5c4100}.rankrow:nth-child(2) .ranknum{background:#aebdca;color:#243746}.rankrow:nth-child(3) .ranknum{background:#bd7a45}
+.rankname{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.ranktime{font-size:11px;color:#64798b}
+main{min-width:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:460px;background:linear-gradient(#70c9f4,#d8f5ff 56%,#8dcf6b);overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;pointer-events:none;inset:0}
+.banner{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff4c9;border:3px solid #d58a28;border-radius:18px;padding:9px 20px;text-align:center;font-weight:1000;color:#854a08;box-shadow:0 4px 0 #a9671d;white-space:nowrap}
+#countdown{position:absolute;inset:0;display:none;place-items:center;font-size:clamp(70px,15vw,160px);font-weight:1000;color:#fff;text-shadow:5px 6px #d76b14,-2px -2px #d76b14;z-index:4;background:#17324d22}
+#result{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#fff8dc;border:5px solid #f4b52b;border-radius:24px;padding:22px 30px;text-align:center;box-shadow:0 12px 40px #12345a66;max-width:90%;width:460px}
+#result h2{margin:0 0 8px;color:#bd6b00;font-size:clamp(23px,4vw,36px)}
+#winnerName{font-size:clamp(22px,4vw,34px);font-weight:1000;color:#155da1;margin:8px}
+#result p{margin:7px 0 14px}
+.controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:12px;background:#153b5d}
+.controls button{min-width:112px}
+#setup{background:#fffdf6;padding:14px;border-top:3px solid #d6e6ee}
+.setupgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.box{background:#f0f7fb;border:1px solid #d6e7f0;border-radius:14px;padding:12px}
+.box h3{margin:0 0 8px;color:#15558a;font-size:15px}
+textarea{width:100%;height:76px;resize:vertical;border:2px solid #c9dce8;border-radius:9px;padding:9px;background:white}
+input[type=file]{max-width:100%;font-size:12px}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.hint{font-size:12px;color:#5c7180;line-height:1.45}
+#studentCount{font-weight:900;color:#1976d2}
+footer{text-align:center;font-size:11px;color:#61798a;padding:7px;background:#fff}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:3px solid #d6e6ee;max-height:210px}.layout{min-height:auto}#stage{min-height:460px}.setupgrid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.stats{width:100%}.stat{flex:1;min-width:70px;padding:6px}.controls button{flex:1;min-width:90px;padding:10px 7px}#stage{min-height:390px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>🏔️ HÀNH QUÂN CHINH PHỤC ĐỈNH CAO</h1><div class="sub">Cùng nhau tiến bước – Về đích vinh quang!</div></div>
+ <div class="stats">
+  <div class="stat"><small>CHIẾN SĨ</small><span id="countStat">0</span></div>
+  <div class="stat"><small>THỜI GIAN</small><span id="timer">00:00</span></div>
+  <div class="stat"><small>TRẠNG THÁI</small><span id="status">SẴN SÀNG</span></div>
+ </div>
+</header>
+<div class="layout">
+ <aside>
+  <div class="panelhead">🏆 BẢNG XẾP HẠNG</div>
+  <div id="leaderboard"><div class="hint">Danh sách về đích sẽ xuất hiện tại đây.</div></div>
+  <div class="hint" style="padding-top:8px">🥇 Hạng nhất · 🥈 Hạng nhì · 🥉 Hạng ba</div>
+ </aside>
+ <main>
+  <section id="stage">
+   <canvas id="raceCanvas"></canvas>
+   <div class="overlay"><div class="banner">⛰️ ĐƯỜNG ĐUA CHINH PHỤC ĐỈNH NÚI ⛰️</div></div>
+   <div id="countdown">3</div>
+   <div id="result"><h2>🏆 CHIẾN SĨ VỀ ĐÍCH!</h2><div id="winnerName"></div><p id="winnerMessage">Đã xuất sắc chinh phục đỉnh núi!</p><button class="primary" onclick="closeResult()">Đóng thông báo</button></div>
+  </section>
+  <div class="controls">
+   <button class="green" id="startBtn" onclick="startRace()">🚩 BẮT ĐẦU</button>
+   <button class="blue" id="pauseBtn" onclick="togglePause()" disabled>⏸ TẠM DỪNG</button>
+   <button class="gray" onclick="resetRace()">↻ CHƠI LẠI</button>
+   <button class="gray" onclick="toggleSound()" id="soundBtn">🔊 ÂM THANH</button>
+   <button class="gray" onclick="fullScreen()">⛶ TOÀN MÀN HÌNH</button>
+  </div>
+  <section id="setup">
+   <div class="setupgrid">
+    <div class="box">
+     <h3>👩‍🏫 QUẢN LÝ DANH SÁCH HỌC SINH</h3>
+     <textarea id="namesInput" placeholder="Nhập mỗi học sinh trên một dòng&#10;Ví dụ:&#10;Nguyễn Văn An&#10;Trần Thị Bình&#10;Lê Minh Khang"></textarea>
+     <div class="row">
+      <button class="blue" onclick="addNames()">➕ Cập nhật danh sách</button>
+      <button class="gray" onclick="clearNames()">🗑 Xóa danh sách</button>
+      <span id="studentCount">0 học sinh</span>
+     </div>
+     <div class="row">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt">
+      <button class="blue" onclick="importFile()">📂 Nhập Excel/CSV/TXT</button>
+     </div>
+     <div class="hint">Có thể dán danh sách từ Excel/Word, mỗi học sinh một dòng. Với Excel, hệ thống lấy cột đầu tiên có dữ liệu.</div>
+    </div>
+    <div class="box">
+     <h3>⚙️ CÀI ĐẶT CUỘC ĐUA</h3>
+     <div class="row"><label for="duration">Thời lượng (giây):</label><input id="duration" type="number" min="10" max="180" value="35" style="width:75px"></div>
+     <div class="row"><label for="voice">Đọc tên người thắng:</label><select id="voice"><option value="on">Bật</option><option value="off">Tắt</option></select></div>
+     <div class="row"><label for="voiceRate">Tốc độ đọc:</label><select id="voiceRate"><option value="0.9">Chậm</option><option value="1" selected>Bình thường</option><option value="1.15">Nhanh</option></select></div>
+     <div class="hint">Kết quả được xáo trộn ngẫu nhiên ở mỗi lượt. Trò chơi tự lưu danh sách trên thiết bị này.</div>
+    </div>
+   </div>
+  </section>
+  <footer>Trò chơi học tập · Chúc các chiến sĩ tự tin, đoàn kết và chinh phục đỉnh cao!</footer>
+ </main>
+</div>
+<script>
+const canvas=document.getElementById('raceCanvas'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let students=[],racers=[],running=false,paused=false,started=false,soundOn=true;
+let startAt=0,elapsed=0,duration=35,raf=0,lastFrame=0,winner=null,finishOrder=[];
+const colors=['#e95d48','#287bd1','#f0a52b','#37a66b','#8a62c7','#e56fa6','#16a6a6','#7e8c36'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+window.addEventListener('resize',resize);
+function loadSaved(){try{students=JSON.parse(localStorage.getItem('mountainStudents')||'[]')}catch(e){students=[]}updateStudentUI();}
+function save(){localStorage.setItem('mountainStudents',JSON.stringify(students));}
+function cleanNames(arr){return arr.map(x=>String(x).trim()).filter(Boolean).map(x=>x.replace(/\s+/g,' '));}
+function addNames(){let raw=$('namesInput').value;let names=cleanNames(raw.split(/\r?\n|,/));if(!names.length){alert('Bạn hãy nhập ít nhất một tên học sinh nhé!');return;}students=names;save();resetRace();updateStudentUI();$('namesInput').value='';}
+function clearNames(){if(!confirm('Xóa toàn bộ danh sách học sinh?'))return;students=[];save();resetRace();updateStudentUI();}
+function updateStudentUI(){$('studentCount').textContent=students.length+' học sinh';$('countStat').textContent=students.length;$('leaderboard').innerHTML=students.length?'<div class="hint">Đã sẵn sàng cho '+students.length+' chiến sĩ xuất phát!</div>':'<div class="hint">Danh sách về đích sẽ xuất hiện tại đây.</div>';draw();}
+function importFile(){const f=$('fileInput').files[0];if(!f){alert('Vui lòng chọn file Excel, CSV hoặc TXT.');return;}const ext=f.name.split('.').pop().toLowerCase();const reader=new FileReader();reader.onload=e=>{try{let names=[];if(['xlsx','xls'].includes(ext)){if(!window.XLSX){alert('Không tải được thư viện Excel. Hãy kiểm tra kết nối Internet hoặc dùng CSV/TXT.');return;}const wb=XLSX.read(e.target.result,{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});names=rows.map(row=>row.find(v=>String(v).trim()!=='' )).filter(v=>v!==undefined).map(v=>String(v));}else{names=e.target.result.split(/\r?\n/).map(line=>line.split(/[,\t;]/)[0]);}names=cleanNames(names);if(!names.length){alert('Không tìm thấy tên học sinh trong file.');return;}students=names;save();resetRace();updateStudentUI();alert('Đã nhập '+students.length+' học sinh thành công!');}catch(err){alert('Không đọc được file. Hãy kiểm tra định dạng.');}};if(['xlsx','xls'].includes(ext))reader.readAsArrayBuffer(f);else reader.readAsText(f,'UTF-8');}
+function makeRacers(){return students.map((name,i)=>({name,index:i,p:0,speed:.72+Math.random()*.55,phase:Math.random()*6.28,color:colors[i%colors.length],rank:0})).sort(()=>Math.random()-.5);}
+function resetRace(){running=false;paused=false;started=false;winner=null;finishOrder=[];elapsed=0;racers=students.map((name,i)=>({name,index:i,p:0,speed:.72+Math.random()*.55,phase:Math.random()*6.28,color:colors[i%colors.length],rank:0}));$('timer').textContent='00:00';$('status').textContent='SẴN SÀNG';$('startBtn').disabled=false;$('pauseBtn').disabled=true;$('pauseBtn').textContent='⏸ TẠM DỪNG';$('result').style.display='none';$('countdown').style.display='none';$('leaderboard').innerHTML=students.length?'<div class="hint">Đã sẵn sàng cho '+students.length+' chiến sĩ xuất phát!</div>':'<div class="hint">Hãy nhập danh sách học sinh để bắt đầu.</div>';cancelAnimationFrame(raf);draw();}
+function startRace(){if(!students.length){alert('Hãy nhập danh sách học sinh trước khi xuất phát!');return;}resetRace();racers=makeRacers();duration=clamp(parseInt($('duration').value)||35,10,180);$('startBtn').disabled=true;$('pauseBtn').disabled=true;$('status').textContent='CHUẨN BỊ';let n=3;$('countdown').style.display='grid';$('countdown').textContent=n;playTone(440,.12);const count=setInterval(()=>{n--;if(n>0){$('countdown').textContent=n;playTone(440,.12);}else if(n===0){$('countdown').textContent='XUẤT PHÁT!';playTone(660,.25);}else{clearInterval(count);$('countdown').style.display='none';running=true;started=true;paused=false;startAt=performance.now();lastFrame=startAt;$('status').textContent='ĐANG 行 QUÂN';$('pauseBtn').disabled=false;raf=requestAnimationFrame(loop);}},750);}
+function loop(now){if(!running||paused)return;const dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;elapsed=(now-startAt)/1000;$('timer').textContent=formatTime(elapsed);racers.forEach(r=>{if(r.p<1){r.p=Math.min(1,r.p+dt/duration*r.speed);}});let first=racers.find(r=>r.p>=1);draw();if(first){winner=first;running=false;paused=false;finishOrder=[...racers].sort((a,b)=>b.p-a.p);showWinner(first);return;}if(elapsed>duration*1.55){let top=[...racers].sort((a,b)=>b.p-a.p)[0];top.p=1;winner=top;running=false;finishOrder=[...racers].sort((a,b)=>b.p-a.p);showWinner(top);return;}raf=requestAnimationFrame(loop);}
+function togglePause(){if(!started)return;if(running){running=false;paused=true;$('pauseBtn').textContent='▶ TIẾP TỤC';$('status').textContent='TẠM DỪNG';}else if(paused){paused=false;running=true;startAt=performance.now()-elapsed*1000;lastFrame=performance.now();$('pauseBtn').textContent='⏸ TẠM DỪNG';$('status').textContent='ĐANG HÀNH QUÂN';raf=requestAnimationFrame(loop);}}
+function showWinner(r){$('status').textContent='ĐÃ VỀ ĐÍCH';$('pauseBtn').disabled=true;$('winnerName').textContent='🎖️ '+r.name;$('winnerMessage').textContent='Đã xuất sắc chinh phục đỉnh núi đầu tiên!';$('result').style.display='block';finishOrder=[...racers].sort((a,b)=>b.p-a.p);renderRanks();celebrate();if($('voice').value==='on'&&'speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance('Xin chúc mừng chiến sĩ '+r.name+' đã xuất sắc chinh phục đỉnh núi!');u.lang='vi-VN';u.rate=parseFloat($('voiceRate').value);speechSynthesis.speak(u);}playTone(880,.18);setTimeout(()=>playTone(1175,.3),180);}
+function renderRanks(){const medals=['🥇','🥈','🥉'];$('leaderboard').innerHTML=finishOrder.map((r,i)=>`<div class="rankrow"><div class="ranknum">${medals[i]||i+1}</div><div class="rankname" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div><div class="ranktime">${i===0?'Về đích':Math.round(r.p*100)+'%'}</div></div>`).join('');}
+function closeResult(){$('result').style.display='none';}
+function formatTime(s){let m=Math.floor(s/60),ss=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let audioCtx=null;function playTone(freq,dur){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch(e){}}
+function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 ÂM THANH':'🔇 TẮT ÂM';}
+function fullScreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+function celebrate(){for(let i=0;i<30;i++)particles.push({x:Math.random()*canvas.clientWidth,y:-Math.random()*canvas.clientHeight,v:1+Math.random()*3,c:['#ffcf33','#f45b69','#37b7e8','#55c878'][i%4],life:100});}
+let particles=[];
+function rounded(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+function draw(){const w=canvas.clientWidth||800,h=canvas.clientHeight||500;ctx.clearRect(0,0,w,h);
+ // distant mountains
+ ctx.fillStyle='#8fc6d7';ctx.beginPath();ctx.moveTo(0,h*.58);for(let x=0;x<=w+100;x+=100)ctx.lineTo(x,h*(.32+Math.sin(x*.012)*.08));ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
+ ctx.fillStyle='#5eaa69';ctx.beginPath();ctx.moveTo(0,h*.75);for(let x=0;x<=w+80;x+=80)ctx.lineTo(x,h*(.58+Math.sin(x*.018+1)*.06));ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
+ // clouds
+ for(let i=0;i<5;i++){let x=(i*231+40)%(w+100)-40,y=45+(i%3)*38;ctx.fillStyle='#ffffffbb';ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.arc(x+22,y-9,28,0,7);ctx.arc(x+48,y,20,0,7);ctx.fill();}
+ // mountain summit
+ ctx.fillStyle='#778c91';ctx.beginPath();ctx.moveTo(w*.62,h*.78);ctx.lineTo(w*.84,h*.12);ctx.lineTo(w*.99,h*.78);ctx.fill();
+ ctx.fillStyle='#f1f7f6';ctx.beginPath();ctx.moveTo(w*.78,h*.31);ctx.lineTo(w*.84,h*.12);ctx.lineTo(w*.89,h*.32);ctx.lineTo(w*.85,h*.28);ctx.lineTo(w*.83,h*.34);ctx.fill();
+ // winding trail from bottom-left to top-right
+ const path=[];for(let i=0;i<=100;i++){let t=i/100;path.push({x:w*(.06+.88*t),y:h*(.88-.68*t)+Math.sin(t* Math.PI*3)*h*.045});}
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#8d623b';ctx.lineWidth=Math.max(38,h*.095);ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+ ctx.strokeStyle='#f3c47d';ctx.lineWidth=Math.max(30,h*.078);ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+ // trail dashes
+ ctx.strokeStyle='#dca969';ctx.lineWidth=2;ctx.setLineDash([9,12]);ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.setLineDash([]);
+ // rails
+ for(let side of [-1,1]){ctx.strokeStyle='#8b5b32';ctx.lineWidth=4;ctx.beginPath();path.forEach((p,i)=>{let x=p.x+side*18,y=p.y-12;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();for(let i=0;i<path.length;i+=10){let p=path[i];ctx.fillStyle='#8b5b32';ctx.fillRect(p.x+side*18-3,p.y-24,6,20);}}
+ // start and finish signs
+ sign(w*.07,h*.84,'XUẤT PHÁT','#2e9e61');sign(w*.91,h*.18,'ĐÍCH','#e44e42');
+ // little flowers and rocks
+ for(let i=0;i<22;i++){let x=(i*97+28)%w,y=h*(.66+((i*13)%28)/100);ctx.fillStyle=i%2?'#fff1a8':'#f6a2a2';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();}
+ // racers sorted by trail depth
+ racers.slice().sort((a,b)=>a.p-b.p).forEach(r=>drawSoldier(r,w,h));
+ // progress and particles
+ particles=particles.filter(p=>p.life-->0);particles.forEach(p=>{p.y+=2;p.x+=Math.sin(p.life*.1)*1.5;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,6,8);});
+ if(!students.length){ctx.fillStyle='#17476b';ctx.font='bold 22px Trebuchet MS';ctx.textAlign='center';ctx.fillText('Nhập danh sách học sinh để tập hợp đội hình!',w/2,h*.53);}
+}
+function sign(x,y,text,color){ctx.fillStyle='#714a2b';ctx.fillRect(x-3,y,6,34);rounded(x-45,y-30,90,32,8,color);ctx.fillStyle='white';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(text,x,y-9);}
+function drawSoldier(r,w,h){let t=clamp(r.p,0,1),idx=Math.round(t*100),p={x:w*(.06+.88*t),y:h*(.88-.68*t)+Math.sin(t*Math.PI*3)*h*.045};let lane=(r.index%5-2)*Math.min(9,w*.009);p.x+=lane;p.y-=Math.floor(r.index/5)%3*8;let bob=Math.sin((running?elapsed*11:0)+r.phase)*3;let x=p.x,y=p.y+bob,scale=clamp(w/950,.65,1.15);ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // shadow
+ ctx.fillStyle='#345c3b55';ctx.beginPath();ctx.ellipse(0,4,17,5,0,0,7);ctx.fill();
+ // backpack
+ rounded(-15,-31,12,20,5,'#8b6338');ctx.fillStyle='#b48a4c';ctx.fillRect(-13,-28,8,3);
+ // legs
+ ctx.strokeStyle='#244d38';ctx.lineWidth=6;ctx.lineCap='round';let run=running?Math.sin(elapsed*12+r.phase)*5:0;ctx.beginPath();ctx.moveTo(-4,-12);ctx.lineTo(-7+run,-2);ctx.moveTo(5,-12);ctx.lineTo(9-run,-2);ctx.stroke();
+ // body
+ rounded(-10,-32,20,23,6,r.color);ctx.fillStyle='#f5f7ee';ctx.fillRect(-3,-29,6,12);
+ // arms
+ ctx.strokeStyle='#f2c49b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-27);ctx.lineTo(-15,-19-run*.25);ctx.moveTo(8,-27);ctx.lineTo(15,-20+run*.25);ctx.stroke();
+ // head
+ ctx.fillStyle='#f5c99f';ctx.beginPath();ctx.arc(0,-40,11,0,7);ctx.fill();
+ // ears
+ ctx.beginPath();ctx.arc(-10,-39,3,0,7);ctx.arc(10,-39,3,0,7);ctx.fill();
+ // helmet
+ ctx.fillStyle='#477d3c';ctx.beginPath();ctx.arc(0,-44,12,Math.PI,Math.PI*2);ctx.lineTo(13,-42);ctx.quadraticCurveTo(0,-37,-13,-42);ctx.fill();ctx.fillStyle='#f5d64a';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillText('★',0,-45);
+ // face
+ ctx.fillStyle='#263b45';ctx.beginPath();ctx.arc(-4,-40,1.4,0,7);ctx.arc(4,-40,1.4,0,7);ctx.fill();ctx.strokeStyle='#a94e40';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-37,3,.2,2.8);ctx.stroke();
+ // name label
+ ctx.font='bold 11px sans-serif';let label=r.name.length>17?r.name.slice(0,16)+'…':r.name;let tw=ctx.measureText(label).width+12;rounded(-tw/2,-69,tw,17,6,'#ffffffed');ctx.fillStyle='#173b59';ctx.textAlign='center';ctx.fillText(label,0,-57);
+ ctx.restore();}
+loadSaved();resize();
+</script>
+</body>
+</html>
